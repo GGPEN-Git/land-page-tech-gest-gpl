@@ -13,7 +13,8 @@
         "dev:api": "node --env-file=.env --watch server.js",
         "db:migrar": "node --env-file-if-exists=.env scripts/migrar.js",
         "db:utilizador": "node --env-file-if-exists=.env scripts/criar-utilizador.js",
-        "db:semear": "node --env-file-if-exists=.env scripts/semear.js"
+        "db:semear": "node --env-file-if-exists=.env scripts/semear.js",
+        "db:proprietarios": "node --env-file-if-exists=.env scripts/importar-proprietarios.js"
     },
     "dependencies": {
         "@arcgis/core": "4.31",

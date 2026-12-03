@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Home, Map, Minus, Plus, RotateCcw, SquarePen } from "lucide-react";
+import {
+    ChartColumn,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Home,
+    Map,
+    Minus,
+    Plus,
+    RotateCcw,
+    SquarePen,
+    Users,
+} from "lucide-react";
 import Graphic from "@arcgis/core/Graphic";
 import type MapView from "@arcgis/core/views/MapView";
 import type Viewpoint from "@arcgis/core/Viewpoint";
 import type FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import { MapaArcGIS } from "./MapaArcGIS";
 import { Utilizadores } from "./Utilizadores";
+import { Proprietarios } from "./Proprietarios";
 import { MenuConta } from "./MenuConta";
 import { AlterarPalavraPasse } from "./AlterarPalavraPasse";
 import { ModuloEdicao } from "./ModuloEdicao";
@@ -110,6 +123,7 @@ export function Dashboard({ utilizador, onLogout, papel, onAbrirLuanda, onAbrirE
     const [abaAberta, setAbaAberta] = useState(true);
     const [gestaoAberta, setGestaoAberta] = useState(false);
     const [senhaAberta, setSenhaAberta] = useState(false);
+    const [proprietariosAberto, setProprietariosAberto] = useState(false);
     const [filtroAberto, setFiltroAberto] = useState<string | null>(null);
 
     /** Área escolhida — decide a camada ativa. Nulo = todas. */
@@ -721,7 +735,7 @@ export function Dashboard({ utilizador, onLogout, papel, onAbrirLuanda, onAbrirE
                     aria-hidden={!abaAberta}
                 >
                     <div className="h-full overflow-y-auto px-6 py-6" style={{ width: LARGURA_ABA }}>
-                        {(onAbrirEstatisticas || (papel === "admin" && onAbrirLuanda)) && (
+                        {(onAbrirEstatisticas || papel === "admin") && (
                             <section className="pb-6 mb-6 border-b border-white/10">
                                 <h2 className="text-white/50 text-xs font-semibold tracking-[0.15em] uppercase mb-3">
                                     Módulos
@@ -752,6 +766,23 @@ export function Dashboard({ utilizador, onLogout, papel, onAbrirLuanda, onAbrirE
                                             <span className="flex items-center gap-2">
                                                 <Map className="w-4 h-4 shrink-0" />
                                                 Cadastro de Luanda
+                                            </span>
+
+                                            <ChevronRight className="w-4 h-4 shrink-0 text-white/50" />
+                                        </button>
+                                    )}
+
+                                    {/* Dados pessoais: o botão só aparece ao admin, e a API
+                                        recusa os outros papéis de qualquer forma. */}
+                                    {papel === "admin" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setProprietariosAberto(true)}
+                                            className="w-full flex items-center justify-between gap-2 rounded-md bg-[#12294d] px-3 py-2.5 text-sm text-white hover:bg-[#1a3a63] transition-colors"
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                <Users className="w-4 h-4 shrink-0" />
+                                                Proprietários
                                             </span>
 
                                             <ChevronRight className="w-4 h-4 shrink-0 text-white/50" />
@@ -1231,6 +1262,10 @@ export function Dashboard({ utilizador, onLogout, papel, onAbrirLuanda, onAbrirE
             )}
 
             {senhaAberta && <AlterarPalavraPasse onFechar={() => setSenhaAberta(false)} />}
+
+            {proprietariosAberto && papel === "admin" && (
+                <Proprietarios onFechar={() => setProprietariosAberto(false)} />
+            )}
         </div>
     );
 }

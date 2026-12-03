@@ -285,6 +285,9 @@ Quem vê o quê:
 | Colorir mapa por | Webmap · Estado · Controlo | fixo em Estado |
 | Edição | sim | não |
 | Funcionários e acessos | sim | não |
+| Proprietários (nome e NIF) | sim | não |
+
+**Proprietários** (`components/Proprietarios.tsx`, botão na secção Módulos): lista de NIF + nome, com pesquisa e páginas de 50, servida por `GET /api/proprietarios` com `exigirAdmin`. Os dados vêm do Excel "Extração de Matrizes com Polígono" e são carregados na tabela `proprietarios` com `npm run db:proprietarios` (substitui a tabela inteira; sem dependências, lê o .xlsx com `zlib`). São dados pessoais: **nunca** os pôr em `public/`, no bundle do frontend ou no repositório — `*.xlsx` está no `.gitignore`.
 
 O Cadastro de Luanda e a Edição são gates **só do browser**: não passam pela nossa API, e as camadas do ArcGIS são públicas. A gestão de utilizadores é a única fechada do lado do servidor.
 

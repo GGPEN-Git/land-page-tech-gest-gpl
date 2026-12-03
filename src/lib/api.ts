@@ -88,6 +88,27 @@ export function alterarPalavraPassePropria(palavraPasseAtual: string, palavraPas
     });
 }
 
+// ── Proprietários. Só responde a quem tem papel "admin". ──
+
+export interface Proprietario {
+    nif: string;
+    nome: string;
+}
+
+export interface PaginaProprietarios {
+    proprietarios: Proprietario[];
+    total: number;
+    pagina: number;
+    porPagina: number;
+}
+
+export function listarProprietarios(termo: string, pagina: number) {
+    const parametros = new URLSearchParams({ pagina: String(pagina) });
+    if (termo) parametros.set("q", termo);
+
+    return pedir<PaginaProprietarios>(`/proprietarios?${parametros}`);
+}
+
 export function atualizarUtilizador(
     id: string,
     alteracoes: { ativo?: boolean; papel?: Papel; palavraPasse?: string; nome?: string },

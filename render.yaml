@@ -6,11 +6,13 @@ services:
 
     # --include=dev é obrigatório: o Render define NODE_ENV=production, e sem esta
     # flag o npm salta as devDependencies — ficaria sem vite nem typescript.
-    # A migração corre aqui: é idempotente, pode repetir-se em cada deploy.
-    # db:semear usa "on conflict do nothing": correr em cada deploy não mexe
-    # nas contas existentes nem repõe palavras-passe.
-    buildCommand: npm ci --include=dev && npx tsc --noEmit && npm run build && npm run db:migrar && npm run db:semear
-    startCommand: node server.js
+    buildCommand: npm ci --include=dev && npx tsc --noEmit && npm run build
+    # A migração corre no arranque e não no build: durante o build a rede privada
+    # do Render não existe, e a Internal Database URL (dpg-xxxx-a) dá ENOTFOUND.
+    # É idempotente, pode repetir-se em cada arranque.
+    # db:semear usa "on conflict do nothing": não mexe nas contas existentes
+    # nem repõe palavras-passe.
+    startCommand: npm run db:migrar && npm run db:semear && node server.js
 
     healthCheckPath: /healthz
 
@@ -21,7 +23,7 @@ services:
       - key: NODE_ENV
         value: production
       # sync: false = definida no painel do Render, nunca neste ficheiro.
-      # É a connection string do Supabase e contém a senha da base de dados.
+      # Internal Database URL do Postgres do Render (contém a senha da base de dados).
       - key: DATABASE_URL
         sync: false
       - key: SESSAO_DIAS

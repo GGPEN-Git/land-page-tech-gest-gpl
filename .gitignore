@@ -17,6 +17,15 @@ dist-ssr
 .env.*
 !.env.example
 
+# Dumps da base de dados (contêm hashes de palavras-passe e sessões)
+backups/
+
+# Folhas de cálculo com dados pessoais (proprietários, NIFs). Importam-se para
+# o Postgres com npm run db:proprietarios; nunca vão para o repositório.
+*.xlsx
+*.xls
+*.csv
+
 # Volume do Postgres local
 dados-postgres/
 

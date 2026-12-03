@@ -172,6 +172,35 @@ rotas.put("/controlo/:camadaId/:globalId", exigirSessao, exigirAdmin, async (req
     res.json({ verificacao: registo });
 });
 
+// ── Proprietários (só admin) ─────────────────────────────────────────────
+
+const PROPRIETARIOS_POR_PAGINA = 50;
+
+/**
+ * Lista paginada, com pesquisa por nome ou NIF. São dados pessoais: esconder o
+ * botão no browser não chega, quem fecha o acesso é o exigirAdmin.
+ */
+rotas.get("/proprietarios", exigirSessao, exigirAdmin, async (req, res) => {
+    const termo = String(req.query?.q || "").trim().slice(0, 100);
+    const pagina = Math.max(1, Number.parseInt(String(req.query?.pagina || "1"), 10) || 1);
+
+    // % e _ escritos pelo utilizador contam como texto, não como curingas.
+    const filtro = termo ? `%${termo.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+    const where = filtro ? "where nome ilike $1 or nif ilike $1" : "";
+    const valores = filtro ? [filtro] : [];
+
+    const [{ total }] = await consultar(`select count(*)::int as total from proprietarios ${where}`, valores);
+
+    const proprietarios = await consultar(
+        `select nif, nome from proprietarios ${where}
+       order by nome, nif
+          limit ${PROPRIETARIOS_POR_PAGINA} offset ${(pagina - 1) * PROPRIETARIOS_POR_PAGINA}`,
+        valores,
+    );
+
+    res.json({ proprietarios, total, pagina, porPagina: PROPRIETARIOS_POR_PAGINA });
+});
+
 // ── A própria conta ──────────────────────────────────────────────────────
 
 /** Alterar a própria palavra-passe. Exige a atual, mesmo com sessão válida. */

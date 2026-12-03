@@ -15,7 +15,10 @@ function precisaDeTls(url) {
         const { hostname, searchParams } = new URL(url);
 
         if (searchParams.get("sslmode") === "disable") return false;
-        if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "postgres") return false;
+        if (hostname === "localhost" || hostname === "127.0.0.1") return false;
+        // Nome sem pontos = rede privada: o serviço "postgres" do Docker, ou a
+        // Internal Database URL do Render (dpg-xxxx-a), que não exige TLS.
+        if (!hostname.includes(".")) return false;
 
         return true;
     } catch {

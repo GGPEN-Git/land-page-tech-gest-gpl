@@ -53,3 +53,13 @@ create table if not exists verificacoes (
 );
 
 create index if not exists verificacoes_camada_idx on verificacoes (camada_id) where verificado;
+
+-- Proprietários, importados do Excel "Extração de Matrizes com Polígono"
+-- (npm run db:proprietarios). Dados pessoais: só se servem por rota de admin.
+-- Um par NIF + nome por linha; o mesmo proprietário com vários imóveis
+-- aparece uma única vez.
+create table if not exists proprietarios (
+    nif  text not null,
+    nome text not null,
+    primary key (nif, nome)
+);
